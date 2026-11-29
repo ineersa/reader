@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-FROM dunglas/frankenphp:1.13.5-php8.5-bookworm@sha256:681db339fc7751be886ac69b6daab1ac32c0a78ed8fa255abdacc75391a00480 AS frankenphp_upstream
+FROM dunglas/frankenphp:1-php8.5-bookworm@sha256:584ba154d93a5fa5d4e24fdd5ded41cfe2f103d577802787fb71c197d582851d AS frankenphp_upstream
 
 FROM frankenphp_upstream AS frankenphp_base
 
