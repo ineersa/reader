@@ -1,0 +1,11 @@
+{
+    "name": "hatfield/extensions",
+    "type": "project",
+    "config": {
+        "prepend-autoloader": false,
+        "autoloader-suffix": "HatfieldExtc920501f4e7f9893cc126233e12292c6299cbb8be3288feee9c80a2929c89333"
+    },
+    "require": {
+        "ineersa/hatfield-ext-task-workflow": "*"
+    }
+}

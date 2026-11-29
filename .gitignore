@@ -29,3 +29,9 @@
 *.code-workspace
 /config/reference.php
 /.castor.stub.php
+
+# Hatfield extension install artifacts and managed skill copies (generated)
+/.hatfield/locks/
+/.hatfield/extensions/vendor/
+/.hatfield/extensions/composer.lock
+/.hatfield/skills/task-workflow/

@@ -1,0 +1,19 @@
+extensions:
+    project_extensions:
+        - Ineersa\HatfieldExt\TaskWorkflow\TaskWorkflowExtension
+    settings:
+        task_workflow:
+            repository: ineersa/reader
+            remote: origin
+            base_branch: main
+            worktree_root: ../reader-worktrees
+            workflow_field: Hatfield Status
+            merge_method: merge
+            hooks:
+                # 1800s covers a cold image build on the first task.
+                setup: { script: .hatfield/task-hooks/setup.sh, timeout_seconds: 1800 }
+                validate: { script: .hatfield/task-hooks/validate.sh, timeout_seconds: 1800 }
+                cleanup: { script: .hatfield/task-hooks/cleanup.sh, timeout_seconds: 300 }
+        safe_guard:
+            # Task worktrees live outside the primary checkout.
+            allow_write_outside_cwd: [/tmp, /home/ineersa/projects/reader-worktrees]
