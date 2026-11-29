@@ -59,7 +59,7 @@ castor dev:bootstrap
 castor dev:up
 ```
 
-Open `http://localhost:${HTTP_PORT:-8080}`.
+Open `http://localhost:${HTTP_PORT:-8094}`.
 
 ## Documentation
 

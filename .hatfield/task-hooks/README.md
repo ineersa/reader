@@ -11,7 +11,7 @@ Each task worktree (`../reader-worktrees/<id>-issue-<N>`, branch `task/issue-N`)
 gets its own Docker Compose project and host ports. Castor owns that identity
 (`dev_compose_environment()` in `.castor/helpers.php`) and applies it to every
 `dev:*` task, and `compose.override.yaml` requires it, so nothing in a worktree
-can silently reach the primary stack (`reader`, ports 8080/8443):
+can silently reach the primary stack (`reader`, ports 8094/8494):
 
 | Resource | Name |
 | --- | --- |
@@ -56,6 +56,7 @@ propagate the underlying exit codes.
 
 - `castor dev:up` stops containers of *other* Compose projects bound to the same
   ports (`stop_conflicting_dev_port_containers`). With the task ports this only
-  affects genuine conflicts; at completion the primary uses 8080/8443 as usual.
+  affects genuine conflicts. At completion the primary uses its own 8094/8494, so other
+  projects' template ports 8080/8443 are left alone.
 - The first completion validation cold-builds the primary `reader-php` image if
   `castor dev:up` has never been run in the primary checkout.
