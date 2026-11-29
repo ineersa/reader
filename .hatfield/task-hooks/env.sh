@@ -2,27 +2,26 @@
 # Shared by the task-workflow hooks and by agents working inside a task worktree.
 # Source it (`source .hatfield/task-hooks/env.sh`); never execute it.
 #
-# Every task worktree gets its own Docker Compose project and host ports so it
-# never shares containers with the primary `reader` stack or with another task.
-# Ownership is derived from the issue number only, so setup, validation and
-# cleanup agree without extra state.
+# Castor owns the Docker Compose identity of a checkout (dev_compose_environment()
+# in .castor/helpers.php): a task worktree on `task/issue-N` gets its own Compose
+# project and host ports, so it never shares containers with the primary `reader`
+# stack or another task. `castor dev:*` tasks apply it themselves; this file exports
+# it for tools that call `docker compose` directly, such as mate/mate-tool-call.sh.
 
 export PATH="$HOME/.local/bin:$PATH"
 
-_task_number="${HATFIELD_TASK_NUMBER:-}"
-if [[ -z "$_task_number" ]]; then
-    # Interactive use inside a task worktree: the `task/issue-N` branch names the task.
-    _task_number="$(git branch --show-current 2>/dev/null | sed -nE 's#^task/issue-([0-9]+)$#\1#p')"
-fi
-if ! [[ "$_task_number" =~ ^[0-9]+$ && "$_task_number" -ge 1 && "$_task_number" -le 900 ]]; then
-    printf 'No usable task identity: set HATFIELD_TASK_NUMBER (1-900) or run from a task/issue-N checkout.\n' >&2
+# Only the assignment lines are evaluated, so Castor's own chatter (e.g. its update
+# notice, which it prints on stdout) can never reach eval.
+# Prints nothing in the primary checkout, so the check below keeps task identity out of it.
+_raw="$(castor dev:compose-env)"; _status=$?
+if [[ "$_status" -ne 0 ]]; then
+    printf 'castor dev:compose-env failed (exit %s):\n%s\n' "$_status" "$_raw" >&2
     return 1
 fi
-
-export TASK_COMPOSE_PROJECT="reader-task-${_task_number}"
-export COMPOSE_PROJECT_NAME="$TASK_COMPOSE_PROJECT"
-# Disjoint ranges keep HTTP and HTTPS ports of different tasks from colliding.
-export HTTP_PORT=$((18080 + _task_number))
-export HTTPS_PORT=$((19080 + _task_number))
-export HTTP3_PORT="$HTTPS_PORT"
-unset _task_number
+eval "$(printf '%s\n' "$_raw" | grep '^export ' || true)"
+unset _raw _status
+if [[ "${COMPOSE_PROJECT_NAME:-}" != reader-task-* ]]; then
+    printf 'Not a task checkout: the Compose identity is only exported inside a task/issue-N worktree.\n' >&2
+    return 1
+fi
+export TASK_COMPOSE_PROJECT="$COMPOSE_PROJECT_NAME"

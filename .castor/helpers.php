@@ -4,15 +4,58 @@ declare(strict_types=1);
 
 namespace CastorTasks;
 
+use function Castor\capture;
+use function Castor\context;
 use function Castor\run;
 
 const DEV_COMPOSE = 'docker compose';
 const PROD_COMPOSE = 'docker compose -f compose.yaml -f compose.prod.yaml';
 const PHP_SERVICE = 'php';
 
+/**
+ * Docker Compose identity of the current checkout, as environment for `docker compose`.
+ *
+ * Task worktrees (branch `task/issue-N`) get their own project and host ports so they
+ * never share containers with the primary `reader` stack or with another task. Variables
+ * already present in the environment win, so hooks and shells can still override them.
+ * The primary checkout keeps Compose's defaults (`reader`, ports 8080/8443).
+ *
+ * @return array<string, string>
+ */
+function dev_compose_environment(): array
+{
+    $environment = [];
+    foreach (['COMPOSE_PROJECT_NAME', 'HTTP_PORT', 'HTTPS_PORT', 'HTTP3_PORT'] as $name) {
+        $value = getenv($name);
+        if (false !== $value && '' !== $value) {
+            $environment[$name] = $value;
+        }
+    }
+    $issue = dev_task_issue();
+    if (null === $issue) {
+        return $environment;
+    }
+
+    return $environment + [
+        'COMPOSE_PROJECT_NAME' => 'reader-task-'.$issue,
+        // Disjoint ranges keep HTTP and HTTPS ports of different tasks from colliding.
+        'HTTP_PORT' => (string) (18080 + $issue),
+        'HTTPS_PORT' => (string) (28080 + $issue),
+        'HTTP3_PORT' => (string) (28080 + $issue),
+    ];
+}
+
+/** Issue number of a task worktree (`task/issue-N` branch); null in the primary checkout. */
+function dev_task_issue(): ?int
+{
+    $branch = trim(capture(['git', 'rev-parse', '--abbrev-ref', 'HEAD'], context: context()->withAllowFailure()));
+
+    return 1 === preg_match('{^task/issue-(\d{1,4})$}', $branch, $match) ? (int) $match[1] : null;
+}
+
 function dev_compose(string $command): void
 {
-    run(DEV_COMPOSE . ' ' . $command);
+    run(DEV_COMPOSE . ' ' . $command, context: context()->withEnvironment(dev_compose_environment()));
 }
 
 function prod_compose(string $command): void
@@ -47,5 +90,5 @@ for port in "${HTTP_PORT:-8080}" "${HTTPS_PORT:-8443}"; do
     fi;
   done;
 done'
-BASH);
+BASH, context: context()->withEnvironment(dev_compose_environment()));
 }

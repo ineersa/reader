@@ -37,8 +37,10 @@ castor --version
 - `castor dev:test`
 - `castor dev:test-coverage`
 - `castor dev:cs-fix`
+- `castor dev:cs-check`
 - `castor dev:phpstan`
 - `castor dev:quality`
+- `castor dev:compose-env`
 
 Useful console examples:
 
@@ -70,6 +72,11 @@ castor list prod
 - Dev tasks use `compose.yaml` + `compose.override.yaml`.
 - Prod-like tasks use `compose.yaml` + `compose.prod.yaml`.
 - User-mapped container commands use `$(id -u):$(id -g)` to keep file ownership correct.
+- Every `dev:*` task gives the current checkout its own Compose identity: task worktrees on a
+  `task/issue-N` branch use project `reader-task-<N>` with ports `18080+N` (HTTP) and `28080+N`
+  (HTTPS/HTTP3); the primary checkout keeps the defaults (`reader`, 8080/8443). Already exported
+  `COMPOSE_PROJECT_NAME`, `HTTP_PORT`, `HTTPS_PORT` and `HTTP3_PORT` win. `castor dev:compose-env`
+  prints the identity of the current checkout as shell assignments.
 - `castor dev:up` and `castor dev:restart` stop conflicting running containers from other compose projects if they already bind the configured dev ports (`HTTP_PORT`, `HTTPS_PORT`).
 - `castor dev:setup` and `castor dev:bootstrap` also stop conflicting running containers from other compose projects before doing their work.
 - `castor dev:bootstrap` checks DNS resolution for `github.com` inside the PHP container before `tailwind:build` and fails fast with a Docker DNS hint when resolution is broken.

@@ -14,6 +14,8 @@ if [[ -z "${HATFIELD_TASK_WORKTREE:-}" && "${HATFIELD_TASK_SETUP_ATTEMPTED:-}" =
     exit 0
 fi
 
+# Same naming as dev_compose_environment() in .castor/helpers.php; computed here
+# because cleanup also has to work once the task checkout is gone.
 project="reader-task-${HATFIELD_TASK_NUMBER}"
 if [[ "$project" == "reader" ]]; then
     printf 'Refusing to clean the primary Compose project.\n' >&2

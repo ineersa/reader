@@ -6,8 +6,17 @@ namespace dev;
 
 use Castor\Attribute\AsTask;
 use function CastorTasks\dev_compose;
+use function CastorTasks\dev_compose_environment;
 use function CastorTasks\dev_php_exec;
 use function CastorTasks\stop_conflicting_dev_port_containers;
+
+#[AsTask(description: 'Print the Docker Compose identity of this checkout as shell assignments (task worktrees get their own project and ports)')]
+function compose_env(): void
+{
+    foreach (dev_compose_environment() as $name => $value) {
+        printf("export %s=%s\n", $name, $value);
+    }
+}
 
 #[AsTask(description: 'One-shot local setup (then: castor dev:bootstrap)')]
 function setup(): void
@@ -149,6 +158,12 @@ function test_coverage(): void
 function cs_fix(): void
 {
     dev_php_exec('php vendor/bin/php-cs-fixer fix');
+}
+
+#[AsTask(description: 'Run PHP CS Fixer in check mode (writes nothing; exits non-zero on violations)')]
+function cs_check(): void
+{
+    dev_php_exec('php vendor/bin/php-cs-fixer fix --dry-run --diff');
 }
 
 #[AsTask(description: 'Run PHPStan in local container')]

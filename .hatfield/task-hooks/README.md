@@ -8,21 +8,22 @@ merge PRs, update Workflow or remove Git worktrees.
 ## Resource model
 
 Each task worktree (`../reader-worktrees/<id>-issue-<N>`, branch `task/issue-N`)
-gets its own Docker Compose project, derived from the issue number in `env.sh`:
+gets its own Docker Compose project and host ports. Castor owns that identity
+(`dev_compose_environment()` in `.castor/helpers.php`) and applies it to every
+`dev:*` task, so `castor dev:*` in a worktree can never reach the primary stack:
 
 | Resource | Name |
 | --- | --- |
 | Compose project | `reader-task-<N>` |
 | HTTP port | `18080 + N` |
-| HTTPS / HTTP3 port | `19080 + N` |
+| HTTPS / HTTP3 port | `28080 + N` |
 | Image, volumes | default Compose naming for the project (`reader-task-<N>-php`, `reader-task-<N>_caddy_*`) |
 
-Tasks therefore never share containers with the primary `reader` stack or with
-each other. The primary checkout keeps its default project name and ports.
+The primary checkout keeps Compose's defaults (`reader`, ports 8080/8443).
+`castor dev:compose-env` prints the identity of the current checkout.
 
-When working in a task worktree by hand, export the same environment before any
-`castor dev:*` or `mate/mate-tool-call.sh` call, otherwise those commands would
-target the primary stack:
+Tools that call `docker compose` directly (for example `mate/mate-tool-call.sh`)
+do not go through Castor; inside a task worktree, export the identity first:
 
 ```bash
 source .hatfield/task-hooks/env.sh
@@ -36,9 +37,8 @@ source .hatfield/task-hooks/env.sh
   Safe to re-run; the first run builds the dev image cold.
 - **`validate.sh`** (`review` in the task worktree, `done` in the merged primary):
   brings the stack up, then runs the `castor dev:quality` checks individually:
-  `dev:cs-fix`, `dev:phpstan`, `dev:test`. A formatter change fails the gate
-  until it is committed; at completion it means the merged base needs a
-  follow-up task. Exit codes propagate, so a failing check fails the transition.
+  `dev:cs-check` (dry-run), `dev:phpstan`, `dev:test`. The gate never writes to the
+  checkout; exit codes propagate, so a failing check fails the transition.
 - **`cleanup.sh`** (`cancel`, and before completion validation; cwd: primary):
   `castor dev:prune` scoped to the task project, then removes the project's
   labelled volumes and image. A never-started task is a no-op. Idempotent, and

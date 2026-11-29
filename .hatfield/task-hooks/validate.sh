@@ -16,7 +16,7 @@ case "$HATFIELD_TASK_REASON" in
             printf 'Expected cwd %s, got %s.\n' "$HATFIELD_TASK_WORKTREE" "$PWD" >&2
             exit 1
         fi
-        source "$(dirname -- "${BASH_SOURCE[0]}")/env.sh"
+        # Castor derives the task's Compose identity from the task/issue-N branch itself.
         ;;
     done)
         if [[ "$PWD" != "$HATFIELD_PROJECT_ROOT" ]]; then
@@ -33,15 +33,8 @@ esac
 # PHPStan and PHPUnit run inside the php container (castor dev:* use `docker compose exec`).
 castor dev:up
 
-# 1. Formatting. The fixer may rewrite files and the transition requires a clean
-#    tree, so any change must be committed and the transition re-run. At
-#    completion this means the merged base needs a follow-up task.
-castor dev:cs-fix
-if ! git diff --quiet || ! git diff --cached --quiet; then
-    printf 'PHP CS Fixer changed tracked files; commit the formatter changes and re-run the transition.\n' >&2
-    git --no-pager diff --stat >&2
-    exit 1
-fi
+# 1. Formatting, in check mode: the gate never writes to the checkout.
+castor dev:cs-check
 
 # 2. Static analysis.
 castor dev:phpstan
