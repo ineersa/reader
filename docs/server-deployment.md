@@ -6,7 +6,7 @@ This guide assumes `compose.yaml` + `compose.prod.yaml`.
 
 By default, app HTTP is published to loopback only:
 
-- `127.0.0.1:${APP_HTTP_PORT:-8080}:80`
+- `127.0.0.1:${APP_HTTP_PORT:-8094}:80`
 
 Use host nginx (or another reverse proxy) for public TLS on 443.
 
@@ -25,7 +25,7 @@ Use host nginx (or another reverse proxy) for public TLS on 443.
    - `SYMFONY_TRUSTED_PROXIES=REMOTE_ADDR`
    - `SYMFONY_TRUSTED_HEADERS=x-forwarded-for,x-forwarded-host,x-forwarded-proto,x-forwarded-port`
 
-3. If host port `8080` is already used by another stack, override the published app port in `.env`:
+3. If host port `8094` is already used by another stack, override the published app port in `.env`:
 
    ```bash
    APP_HTTP_BIND=127.0.0.1
@@ -41,7 +41,7 @@ Use host nginx (or another reverse proxy) for public TLS on 443.
    castor prod:up
    ```
 
-5. Configure nginx to proxy `http://127.0.0.1:${APP_HTTP_PORT:-8080}`.
+5. Configure nginx to proxy `http://127.0.0.1:${APP_HTTP_PORT:-8094}`.
 
 ## Nginx example (host machine)
 
@@ -67,7 +67,7 @@ server {
     server_name reader.example.com;
 
     location / {
-        proxy_pass http://127.0.0.1:8080; # Use your APP_HTTP_PORT value
+        proxy_pass http://127.0.0.1:8094; # Use your APP_HTTP_PORT value
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

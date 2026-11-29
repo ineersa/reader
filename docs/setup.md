@@ -33,8 +33,8 @@ This template runs on FrankenPHP with Symfony worker mode.
 
 4. Open the app:
 
-   - HTTP: `http://localhost:${HTTP_PORT:-8080}`
-   - HTTPS: `https://localhost:${HTTPS_PORT:-8443}`
+   - HTTP: `http://localhost:${HTTP_PORT:-8094}`
+   - HTTPS: `https://localhost:${HTTPS_PORT:-8494}`
 
 Port overrides can be set in `.env.local`:
 

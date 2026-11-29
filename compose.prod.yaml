@@ -8,7 +8,7 @@
 # `SERVER_NAME` and any runtime overrides; values override Symfony’s dump for the same variable names.
 # Copy `.env.prod.local.dist` → `.env.prod.local`.
 #
-# HTTP publish: default is 127.0.0.1:8080→container:80 so host nginx (or anything else) can keep
+# HTTP publish: default is 127.0.0.1:8094→container:80 so host nginx (or anything else) can keep
 # public 80/443. Caddy inside the container does not compete with nginx on the host. For a dedicated
 # VPS where Caddy should bind public 80/443 + ACME, set in the project `.env` used by Compose:
 #   APP_HTTP_BIND=0.0.0.0
@@ -48,7 +48,7 @@ services:
     networks:
       - app_net
     ports:
-      - "${APP_HTTP_BIND:-127.0.0.1}:${APP_HTTP_PORT:-8081}:80"
+      - "${APP_HTTP_BIND:-127.0.0.1}:${APP_HTTP_PORT:-8094}:80"
     dns:
       - "${DOCKER_DNS_PRIMARY:-1.1.1.1}"
       - "${DOCKER_DNS_SECONDARY:-8.8.8.8}"

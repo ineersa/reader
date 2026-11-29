@@ -14,7 +14,7 @@ echo "================================================"
 echo "FrankenPHP started with PID: $FRANKENPHP_PID"
 echo "File watcher started with PID: $WATCHER_PID"
 echo "================================================"
-echo "App is accessible at: http://localhost:8080"
+echo "App is accessible at: http://localhost:8094"
 echo "Admin API: http://localhost:2019"
 echo "================================================"
 

@@ -75,7 +75,7 @@ castor list prod
 - Every `dev:*` task gives the current checkout its own Compose identity: task worktrees on a
   `task/issue-N` branch use project `reader-task-<N>` with ports `18080+N` (HTTP) and `28080+N`
   (HTTPS/HTTP3); any other worktree gets a name derived from its path; the primary checkout is
-  `reader` with the default ports 8080/8443. Already exported `COMPOSE_PROJECT_NAME`, `HTTP_PORT`,
+  `reader` with the default ports 8094/8494. Already exported `COMPOSE_PROJECT_NAME`, `HTTP_PORT`,
   `HTTPS_PORT` and `HTTP3_PORT` win. `castor dev:compose-env` prints the identity of the current
   checkout as shell assignments.
 - `compose.override.yaml` requires `COMPOSE_PROJECT_NAME`, so raw `docker compose` calls against the
