@@ -1,3 +1,8 @@
+# Castor supplies the identity of the current checkout (dev_compose_environment() in
+# .castor/helpers.php): `reader` for the primary, `reader-task-N` for task worktrees.
+# Raw `docker compose` calls must export it themselves; `castor dev:compose-env` prints it.
+name: "${COMPOSE_PROJECT_NAME:?Run a castor dev:* task, or export COMPOSE_PROJECT_NAME (castor dev:compose-env prints this checkout's value)}"
+
 services:
   php:
     restart: "no"

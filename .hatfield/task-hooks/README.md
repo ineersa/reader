@@ -10,7 +10,8 @@ merge PRs, update Workflow or remove Git worktrees.
 Each task worktree (`../reader-worktrees/<id>-issue-<N>`, branch `task/issue-N`)
 gets its own Docker Compose project and host ports. Castor owns that identity
 (`dev_compose_environment()` in `.castor/helpers.php`) and applies it to every
-`dev:*` task, so `castor dev:*` in a worktree can never reach the primary stack:
+`dev:*` task, and `compose.override.yaml` requires it, so nothing in a worktree
+can silently reach the primary stack (`reader`, ports 8080/8443):
 
 | Resource | Name |
 | --- | --- |
@@ -19,11 +20,11 @@ gets its own Docker Compose project and host ports. Castor owns that identity
 | HTTPS / HTTP3 port | `28080 + N` |
 | Image, volumes | default Compose naming for the project (`reader-task-<N>-php`, `reader-task-<N>_caddy_*`) |
 
-The primary checkout keeps Compose's defaults (`reader`, ports 8080/8443).
 `castor dev:compose-env` prints the identity of the current checkout.
 
-Tools that call `docker compose` directly (for example `mate/mate-tool-call.sh`)
-do not go through Castor; inside a task worktree, export the identity first:
+`mate/mate-tool-call.sh` derives the identity the same way, so Mate works in a
+worktree without any preparation. Other tools that call `docker compose` directly
+need it exported first:
 
 ```bash
 source .hatfield/task-hooks/env.sh

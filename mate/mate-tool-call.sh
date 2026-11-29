@@ -29,6 +29,13 @@ if [ "$#" -ge 2 ]; then
   json_input="$2"
 fi
 
+export PATH="$HOME/.local/bin:$PATH"
+
+# Castor owns this checkout's Compose identity (primary: reader; task worktrees: their
+# own project). compose.override.yaml requires it, so derive it here instead of relying
+# on the caller's environment. Only the assignment lines are evaluated.
+eval "$(castor dev:compose-env | grep '^export ' || true)"
+
 if [ "${MATE_TOOL_CALL_SHOW_BOOT_LOGS:-0}" = "1" ]; then
   exec docker compose exec -T -u "$(id -u):$(id -g)" php php vendor/bin/mate mcp:tools:call \
     "$tool_name" \

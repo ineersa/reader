@@ -15,10 +15,12 @@ const PHP_SERVICE = 'php';
 /**
  * Docker Compose identity of the current checkout, as environment for `docker compose`.
  *
- * Task worktrees (branch `task/issue-N`) get their own project and host ports so they
- * never share containers with the primary `reader` stack or with another task. Variables
- * already present in the environment win, so hooks and shells can still override them.
- * The primary checkout keeps Compose's defaults (`reader`, ports 8080/8443).
+ * Every checkout gets a project of its own, so none can share containers with another:
+ * the primary is `reader`, task worktrees (branch `task/issue-N`) are `reader-task-N`
+ * with their own host ports, and any other worktree gets a name derived from its path.
+ * Variables already present in the environment win, so hooks and shells can override.
+ * `compose.override.yaml` requires the identity, so raw `docker compose` calls must
+ * export it (`castor dev:compose-env` prints this checkout's value).
  *
  * @return array<string, string>
  */
@@ -33,7 +35,7 @@ function dev_compose_environment(): array
     }
     $issue = dev_task_issue();
     if (null === $issue) {
-        return $environment;
+        return $environment + ['COMPOSE_PROJECT_NAME' => dev_checkout_project()];
     }
 
     return $environment + [
@@ -43,6 +45,22 @@ function dev_compose_environment(): array
         'HTTPS_PORT' => (string) (28080 + $issue),
         'HTTP3_PORT' => (string) (28080 + $issue),
     ];
+}
+
+/** Compose project of a checkout that is not a task worktree. */
+function dev_checkout_project(): string
+{
+    $root = (string) realpath(\dirname(__DIR__));
+    $context = context()->withAllowFailure();
+    // A linked worktree has its own git dir inside the common dir; the primary's is the common dir.
+    $gitDir = trim(capture(['git', 'rev-parse', '--absolute-git-dir'], context: $context));
+    $commonDir = trim(capture(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], context: $context));
+    if ('' === $gitDir || '' === $commonDir || realpath($gitDir) === realpath($commonDir)) {
+        return 'reader';
+    }
+    $slug = substr(trim((string) preg_replace('{[^a-z0-9]+}', '-', strtolower(basename($root))), '-'), 0, 24);
+
+    return 'reader-'.$slug.'-'.substr(hash('sha256', $root), 0, 8);
 }
 
 /** Issue number of a task worktree (`task/issue-N` branch); null in the primary checkout. */
